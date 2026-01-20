@@ -8,7 +8,6 @@ exports.uploadResume = async (req, res) => {
 
     const resume = await resumeService.saveResume(req.file, req.user.id);
 
-    // 🔥 AI INTEGRATION
     await resumeService.parseResumeWithAI(resume._id);
 
     res.status(201).json({
