@@ -7,6 +7,15 @@ const resumeSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    matchScore: {
+      type: Number,
+      default: 0,
+    },
+
+    matchedSkills: {
+      type: [String],
+      default: [],
+    },
 
     fileName: String,
     filePath: String,
@@ -21,6 +30,20 @@ const resumeSchema = new mongoose.Schema(
       type: String,
       enum: ["uploaded", "parsed", "scored"],
       default: "uploaded",
+    },
+    job: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Job",
+    },
+    atsScore: {
+      type: Number,
+      default: 0,
+    },
+
+    resumeMetrics: {
+      skillsCount: Number,
+      wordCount: Number,
+      sectionsFound: [String],
     },
   },
   { timestamps: true }

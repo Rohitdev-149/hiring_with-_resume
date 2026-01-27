@@ -16,14 +16,24 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+// Candidate uploads resume for a job
 router.post(
-  "/upload",
+  "/upload/:jobId",
   protect,
   authorize("candidate"),
   upload.single("resume"),
   resumeController.uploadResume
 );
 
+// Recruiter/Admin views a resume PDF
+router.get(
+  "/:resumeId/view",
+  protect,
+  authorize("recruiter", "admin"),
+  resumeController.viewResume
+);
+
+// (Optional) Get all resumes
 router.get(
   "/",
   protect,

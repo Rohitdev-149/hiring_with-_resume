@@ -1,31 +1,37 @@
-const axios = require("axios");
-const path = require("path");
-const fs = require("fs");
+const axios = require('axios');
+const path = require('path');
+const fs = require('fs');
+const logger = require('./logger');
 
-const AI_BASE_URL = "http://localhost:8000";
+const AI_BASE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
+const AI_TIMEOUT = parseInt(process.env.AI_SERVICE_TIMEOUT || 30000);
 
 exports.parseResume = async (filePath) => {
   try {
-    // 🔥 Convert to absolute path if relative
-    let absolutePath = path.isAbsolute(filePath)
-      ? filePath
-      : path.join(process.cwd(), filePath);
+    let absolutePath = path.isAbsolute(filePath) ? filePath : path.join(process.cwd(), filePath);
 
-    // 🔥 Normalize Windows path for Python
-    const normalizedPath = absolutePath.split("\\").join("/");
+    const normalizedPath = absolutePath.split('\\').join('/');
 
-    // 🔥 Check if file exists before sending
     if (!fs.existsSync(absolutePath)) {
+      logger.error(`File not found: ${absolutePath}`);
       throw new Error(`File not found: ${absolutePath}`);
     }
 
-    const response = await axios.post(`${AI_BASE_URL}/parse-resume`, {
-      file_path: normalizedPath,
-    });
+    logger.info(`Parsing resume: ${filePath}`);
 
+    const response = await axios.post(
+      `${AI_BASE_URL}/parse-resume`,
+      { file_path: normalizedPath },
+      { timeout: AI_TIMEOUT }
+    );
+
+    logger.info(`Resume parsed successfully: ${filePath}`);
     return response.data;
   } catch (error) {
-    console.error("AI SERVICE ERROR:", error.response?.data || error.message);
-    throw new Error("Resume parsing failed");
+    logger.error('AI SERVICE ERROR:', {
+      message: error.message,
+      response: error.response?.data,
+    });
+    throw new Error('Resume parsing failed');
   }
 };
